@@ -1,13 +1,16 @@
-import { rules } from '@eslint/js';
-import { plugins, rules as extendedRules } from '@elinzy/eslint-config-extended';
+import { configs, plugins } from '@elinzy/eslint-config-extended';
 
-import { defineConfig } from './eslint-utils.js';
+import { defineConfig } from '../eslint-utils.js';
 
 export const nodeConfig = defineConfig([
   plugins.node,
+  ...configs.node.recommended,
   {
     name: 'e/node/rules',
-    rules: rules.node,
+    rules: {
+      'n/no-process-exit': 'off',
+      'n/no-sync': 'off',
+      'n/hashbang': 'off',
+    },
   },
-  extendedRules.node,
 ]);

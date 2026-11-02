@@ -8,10 +8,7 @@ export const generalConfig = defineConfig([
       'no-void': 'off',
       'consistent-return': 'off',
       'no-array-constructor': 'off',
-      'no-underscore-dangle': [
-        'error',
-        { allow: ['_id'] },
-      ],
+      'no-underscore-dangle': ['error', { allow: ['_id'] }],
       'no-restricted-syntax': [
         'error',
         'ForStatement',

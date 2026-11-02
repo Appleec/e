@@ -1,4 +1,4 @@
-import config from './base.mjs';
+import config from './eslint-base.config.js';
 import { defineConfig } from './eslint-utils.js';
 
 export default defineConfig([
@@ -10,7 +10,7 @@ export default defineConfig([
   },
   {
     name: 'e/import-x/disable-relative-packages-for-configs',
-    files: ['**/eslint.config.*'],
+    files: ['**/eslint.config.*', '**/prettier.config.*', '**/lint-staged.config.*'],
     rules: { 'import-x/no-relative-packages': 'off' },
   },
 ]);

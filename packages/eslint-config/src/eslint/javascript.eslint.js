@@ -1,13 +1,11 @@
-import js from '@eslint/js';
 import { configs, plugins } from '@elinzy/eslint-config-extended';
+import js from '@eslint/js';
 import promisePlugin from 'eslint-plugin-promise';
 import unicornPlugin from 'eslint-plugin-unicorn';
 
-import { defineConfig } from './eslint-utils.js';
+import { defineConfig } from '../eslint-utils.js';
 
-const promiseConfig = defineConfig([
-  promisePlugin.configs['flat/recommended'],
-]);
+const promiseConfig = defineConfig([promisePlugin.configs['flat/recommended']]);
 
 const unicornConfig = defineConfig([
   unicornPlugin.configs.recommended,
@@ -31,6 +29,13 @@ const unicornConfig = defineConfig([
       'unicorn/consistent-function-scoping': 'off',
       'unicorn/no-array-sort': 'off',
       'unicorn/no-process-exit': 'off',
+    },
+  },
+  {
+    name: 'e/unicorn/disable-for-prettier-lint-staged',
+    files: ['**/prettier.config.*', '**/lint-staged.config.*'],
+    rules: {
+      'unicorn/prefer-export-from': 'off',
     },
   },
 ]);

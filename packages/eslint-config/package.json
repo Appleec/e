@@ -27,6 +27,10 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
+  "devDependencies": {
+    "@elinzy/lint-staged-config": "workspace:*",
+    "@elinzy/prettier-config": "workspace:*"
+  },
   "files": [
     "src"
   ],

@@ -1,7 +1,7 @@
 import { rules } from '@elinzy/eslint-config-extended';
 import unusedImportsPlugin from 'eslint-plugin-unused-imports';
 
-import { defineConfig, getNoExtraneousDependenciesRule } from './eslint-utils.js';
+import { defineConfig, getNoExtraneousDependenciesRule } from '../eslint-utils.js';
 
 const unusedImportConfig = defineConfig([
   {
@@ -17,7 +17,7 @@ const unusedImportConfig = defineConfig([
 
 export const importConfig = defineConfig([
   ...unusedImportConfig,
-  { ...rules.base, name: 'e/base-rules' },
+  rules.base.importsStrict,
   {
     name: 'e/import-x/rules',
     rules: {
