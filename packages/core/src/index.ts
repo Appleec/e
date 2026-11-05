@@ -1,11 +1,12 @@
 export {
-    exec,
-    execSync,
-    execCommand,
-    execCommandSync,
-    type ExecOptions,
-    type ExecSyncOptions,
-    type ExecResult,
-    type ExecSyncResult,
-    type ExecResultPromise,
-} from './child_process';
+  exec,
+  execCommand,
+  execCommandSync,
+  execSync,
+  type ExecOptions,
+  type ExecResult,
+  type ExecResultOf,
+  type ExecSyncOptions,
+  type ExecSyncResult,
+  type ExecSyncResultOf,
+} from '@/child_process';

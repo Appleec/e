@@ -1,10 +1,7 @@
 /**
  * Git root(repo)
  */
-import {
-  execSync,
-  type ExecSyncResult,
-} from '@elinzy/core';
+import { execSync } from '@elinzy/core';
 
 /**
  * Get Git client version
@@ -13,9 +10,8 @@ import {
  */
 export function getGitVersion() {
   // `throwOnError: false` keeps this a safe probe: missing Git resolves to `undefined`
-  const r = execSync('git', ['version'], { throwOnError: false, abbrev: true });
+  const r = execSync('git', ['version'], { throwOnError: false })?.stdout;
   if (!r) return;
-  // @ts-ignore
   const match = /git version (?<version>\d+\.\d+\.\d+)/.exec(r);
   return match && match.groups && match.groups.version;
 }
@@ -33,8 +29,7 @@ export function isGitInstalled() {
  */
 export function isDetachedWithHead() {
   try {
-    // @ts-ignore
-    const r = execSync('git', ['symbolic-ref', '--quiet', 'HEAD']) as ExecSyncResult;
+    execSync('git', ['symbolic-ref', '--quiet', 'HEAD']);
 
     return false;
   } catch (e) {
@@ -48,10 +43,10 @@ export function isDetachedWithHead() {
  * throw new Error('Remote history differs. Please run `git fetch` and pull changes.')
  */
 export function isChangedWithFetchRemote() {
-  const r = execSync('git', ['fetch', '--dry-run']) as ExecSyncResult;
+  const r = execSync('git', ['fetch', '--dry-run']);
 
   // There are no unfetched changes if output is empty.
-  return r.stdout === '';
+  return r?.stdout === '';
 }
 
 /**
@@ -61,10 +56,9 @@ export function isChangedWithFetchRemote() {
  */
 export function isCleanWithWorkingTree() {
   try {
-    const r = execSync('git', ['status', '--porcelain']) as ExecSyncResult;
+    const r = execSync('git', ['status', '--porcelain']);
 
-    // @ts-ignore
-    return r.stdout === '';
+    return r?.stdout === '';
   } catch (e) {
     return false;
   }
@@ -77,10 +71,10 @@ export function isCleanWithWorkingTree() {
  * @returns {boolean} Returns `true` if `value` is exist, else `false`
  */
 export function isCleanWithRemoteHistory() {
-  const r = execSync('git', ['rev-list', '--count', '--left-only', '@{u}...HEAD']) as ExecSyncResult;
+  const r = execSync('git', ['rev-list', '--count', '--left-only', '@{u}...HEAD']);
 
   // Remote history is clean if there are 0 revisions.
-  return r.stdout === '0';
+  return r?.stdout === '0';
 }
 
 /**
@@ -90,8 +84,7 @@ export function isCleanWithRemoteHistory() {
  */
 export function isExistRemote() {
   try {
-    // @ts-ignore
-    const r = execSync('git', ['rev-parse', '@{u}']) as ExecSyncResult;
+    execSync('git', ['rev-parse', '@{u}']);
     return true;
   } catch (e) {
     // Has no remote if command fails
@@ -105,8 +98,7 @@ export function isExistRemote() {
 export function isGitRepo() {
   try {
     // Return `.git`
-    // @ts-ignore
-    const r = execSync('git', ['rev-parse', '--git-dir']) as ExecSyncResult;
+    execSync('git', ['rev-parse', '--git-dir']);
     return true;
   } catch {
     return false;
@@ -124,12 +116,11 @@ export function isGitRepo() {
 export function getRepoRoot(
     opts?: { cwd?: string, cmd?: string },
 ) {
-  const r = execSync('git', ['rev-parse', '--show-toplevel'], { ...opts }) as ExecSyncResult;
+  const r = execSync('git', ['rev-parse', '--show-toplevel'], { ...opts });
 
   return (
-    r.stdout
+    r?.stdout
       ? r.stdout
-        .toString()
         .trim()
         .replace(/[\n\r]/g, '')
       : ''

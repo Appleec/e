@@ -1,8 +1,8 @@
 {
-  "name": "@elinzy/e",
-  "version": "0.1.1",
-  "description": "The collection of e modules",
-  "private": true,
+	"name": "@elinzy/e",
+	"version": "0.1.1",
+	"description": "The collection of e modules",
+	"private": true,
 	"homepage": "https://github.com/Appleec/e#readme",
 	"bugs": {
 		"url": "https://github.com/Appleec/e/issues"
@@ -17,7 +17,7 @@
 		"e",
 		"elinzy"
 	],
-  "type": "module",
+	"type": "module",
 	"scripts": {
 		"dev": "pnpm -r --filter=./packages/* dev",
 		"build": "pnpm -r --filter=./packages/* build",
@@ -43,32 +43,33 @@
 		"docs:build": "pnpm -C docs run docs:build",
 		"docs:preview": "pnpm -C docs run docs:preview"
 	},
-  "devDependencies": {
-    "@changesets/cli": "catalog:",
-    "@elinzy/eslint-config": "workspace:*",
-    "@elinzy/lint-staged-config": "workspace:*",
-    "@elinzy/prettier-config": "workspace:*",
-    "@elinzy/tsconfig": "workspace:*",
-    "@types/node": "^22.13.10",
-    "@vitest/coverage-istanbul": "catalog:",
-    "@vitest/ui": "catalog:",
-    "eslint": "catalog:",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.6.0",
-    "prettier": "^3.5.3",
-    "prettier-plugin-packagejson": "^3.0.2",
-    "publint": "catalog:",
-    "tsc-files": "^1.1.4",
-    "tsdown": "catalog:",
-    "tsx": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
-  },
-  "engines": {
-    "node": "^18.18.0 || ^20.9.0 || >=21.1.0",
-    "npm": "please-use-pnpm",
-    "pnpm": ">=10.0.0",
-    "yarn": "please-use-pnpm"
-  },
+	"devDependencies": {
+		"@changesets/cli": "catalog:",
+		"@elinzy/eslint-config": "workspace:*",
+		"@elinzy/lint-staged-config": "workspace:*",
+		"@elinzy/prettier-config": "workspace:*",
+		"@elinzy/tsconfig": "workspace:*",
+		"@types/node": "^22.13.10",
+		"@vitest/coverage-istanbul": "catalog:",
+		"@vitest/ui": "catalog:",
+		"eslint": "catalog:",
+		"husky": "^9.1.7",
+		"lint-staged": "^17.6.0",
+		"prettier": "^3.5.3",
+		"prettier-plugin-packagejson": "^3.0.2",
+		"publint": "catalog:",
+		"tsc-files": "^1.1.4",
+		"tsdown": "catalog:",
+		"tsx": "catalog:",
+		"typescript": "catalog:",
+		"vite-tsconfig-paths": "6.1.1",
+		"vitest": "catalog:"
+	},
+	"engines": {
+		"node": "^18.18.0 || ^20.9.0 || >=21.1.0",
+		"npm": "please-use-pnpm",
+		"pnpm": ">=10.0.0",
+		"yarn": "please-use-pnpm"
+	},
 	"packageManager": "pnpm@10.33.2"
 }

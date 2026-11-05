@@ -51,7 +51,8 @@
 		"execa": "^10.2.1"
 	},
 	"devDependencies": {
-		"tsdown": "catalog:"
+		"tsdown": "catalog:",
+		"vitest": "catalog:"
 	},
 	"engines": {
 		"node": "^18.18.0 || ^20.9.0 || >=21.1.0",
