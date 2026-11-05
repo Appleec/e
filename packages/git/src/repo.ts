@@ -9,10 +9,10 @@ import { execSync } from '@elinzy/core';
  * Returns `undefined` if Git is not installed or not available in PATH.
  */
 export function getGitVersion() {
-  // `throwOnError: false` keeps this a safe probe: missing Git resolves to `undefined`
-  const r = execSync('git', ['version'], { throwOnError: false })?.stdout;
-  if (!r) return;
-  const match = /git version (?<version>\d+\.\d+\.\d+)/.exec(r);
+  // `reject: false` keeps this a safe probe: missing Git resolves to a failed result
+  const r = execSync('git', ['version'], { reject: false });
+  if (!r || r.failed) return;
+  const match = /git version (?<version>\d+\.\d+\.\d+)/.exec(r.stdout);
   return match && match.groups && match.groups.version;
 }
 

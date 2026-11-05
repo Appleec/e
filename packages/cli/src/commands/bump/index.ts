@@ -66,11 +66,9 @@ const progress = ({
  * doesn't leak `git describe`'s stderr into the console.
  */
 async function getCommitsSinceLastTag() {
-  const lastTag = (await exec('git', ['describe', '--tags', '--abbrev=0'], {
-    throwOnError: false,
-  }))?.stdout;
+  const r = await exec('git', ['describe', '--tags', '--abbrev=0'], { reject: false });
 
-  return getCommits(lastTag?.trim());
+  return getCommits(!r || r.failed ? undefined : r.stdout?.trim());
 }
 
 /**
