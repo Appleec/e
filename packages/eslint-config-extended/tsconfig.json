@@ -2,9 +2,8 @@
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
 		"paths": {
-			"@/*": ["src/*"]
+			"@/*": ["./src/*"]
 		}
 	},
-	"include": ["**/*"],
-	"exclude": ["node_modules", "dist", "tests"]
+	"include": ["src", "*.ts"]
 }

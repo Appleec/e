@@ -47,8 +47,8 @@
 		"./package.json": "./package.json"
 	},
 	"dependencies": {
-		"ansis": "4.2.0",
-		"execa": "^9.5.2"
+		"ansis": "4.4.0",
+		"execa": "^10.2.1"
 	},
 	"devDependencies": {
 		"tsdown": "catalog:"

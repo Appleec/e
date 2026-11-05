@@ -1,36 +1,36 @@
-import {
-  execa,
-  execaSync,
-  execaCommand,
-  execaCommandSync,
-  type Options as ExecaOptions,
-  type SyncOptions as ExecaSyncOptions,
-  type Result as ExecaResult,
-  type SyncResult as ExecaSyncResult,
-  type ResultPromise as ExecaResultPromise,
-} from 'execa';
 import c from 'ansis';
+import { execa, execaSync, parseCommandString } from 'execa';
+
+import type {
+  Options as ExecaOptions,
+  Result as ExecaResult,
+  ResultPromise as ExecaResultPromise,
+  SyncOptions as ExecaSyncOptions,
+  SyncResult as ExecaSyncResult,
+} from 'execa';
 
 // Types exec
-export interface ExecOptions extends ExecaOptions {
-    abbrev?: boolean
-    logger?: boolean
-    dryRun?: boolean
-    throwOnError?: boolean
-}
+// execa v10 Options is a union (TextOptions | BinaryOptions), so it cannot
+// be extended by an interface — intersect instead
+export type ExecOptions = ExecaOptions & {
+  abbrev?: boolean;
+  logger?: boolean;
+  dryRun?: boolean;
+  throwOnError?: boolean;
+};
 
 // Types execSync
-export interface ExecSyncOptions extends ExecaSyncOptions {
-    abbrev?: boolean
-    logger?: boolean
-    dryRun?: boolean
-    throwOnError?: boolean
-}
+export type ExecSyncOptions = ExecaSyncOptions & {
+  abbrev?: boolean;
+  logger?: boolean;
+  dryRun?: boolean;
+  throwOnError?: boolean;
+};
 
 // Types returns
-export type ExecResult = ExecaResult
-export type ExecSyncResult = ExecaSyncResult
-export type ExecResultPromise = ExecaResultPromise
+export type ExecResult = ExecaResult;
+export type ExecSyncResult = ExecaSyncResult;
+export type ExecResultPromise = ExecaResultPromise;
 
 /**
  * Execute a command asynchronously
@@ -38,37 +38,29 @@ export type ExecResultPromise = ExecaResultPromise
  * @param {string[]} args
  * @param {import("execa").Options} [opts]
  */
-export function exec(
-  cmd: string,
-  args: string[],
-  opts?: ExecOptions,
-): Promise<any> {
+export async function exec(cmd: string, args: string[], opts?: ExecOptions): Promise<any> {
   // Define default
+  // eslint-disable-next-line no-param-reassign
   opts = {
     throwOnError: true,
     ...opts,
   };
 
   // (Array.isArray(args) ? args.join(' ') : args) ?? ''
-  if (opts.logger || opts.dryRun)
-    console.log(c.green(`> ${[cmd, ...args].join(' ')}`));
+  if (opts.logger || opts.dryRun) console.log(c.green(`> ${[cmd, ...args].join(' ')}`));
 
-  if (opts.dryRun)
-    return Promise.resolve(void 0);
+  if (opts.dryRun) return void 0;
 
   return execa(cmd, args, opts)
-    .then((spawned) => (
-      opts.abbrev
-        ? spawned.stdout
-        : spawned
-    ))
-    .catch(e => {
+    .then((spawned) => (opts.abbrev ? spawned.stdout : spawned))
+    .catch(async (error) => {
       if (opts.throwOnError)
         throw new Error(
-            c.red(`Running ${c.bold([cmd, ...args].join(' '))} in ${c.underline(opts.cwd || e.cwd || process.cwd())}:`) +
-            (e.stderr || e.stack || e.message),
+          c.red(
+            `Running ${c.bold([cmd, ...args].join(' '))} in ${c.underline(opts.cwd || error.cwd || process.cwd())}:`,
+          ) + (error.stderr || error.stack || error.message),
         );
-      return Promise.resolve(void 0);
+      return void 0;
     });
 }
 
@@ -79,36 +71,34 @@ export function exec(
  * @param {import("execa").SyncOptions} [opts]
  */
 export function execSync(
-    cmd: string,
-    args: string[],
-    opts?: ExecSyncOptions,
-) {
+  cmd: string,
+  args: string[],
+  opts?: ExecSyncOptions,
+): ExecSyncResult | ExecSyncResult['stdout'] | undefined {
   // Define default
+  // eslint-disable-next-line no-param-reassign
   opts = {
     throwOnError: true,
     ...opts,
   };
 
-  if (opts.logger || opts.dryRun)
-    console.log(c.green(`> ${[cmd, ...args].join(' ')}`));
+  if (opts.logger || opts.dryRun) console.log(c.green(`> ${[cmd, ...args].join(' ')}`));
 
-  if (opts.dryRun)
-    return void 0;
+  if (opts.dryRun) return void 0;
 
   try {
     const spawned = execaSync(cmd, args, opts);
 
-    return (
-      opts.abbrev
-        ? spawned.stdout
-        : spawned
-    );
-  } catch (e) {
-    if (opts?.throwOnError)
+    return opts.abbrev ? spawned.stdout : spawned;
+  } catch (error) {
+    if (opts?.throwOnError) {
       throw new Error(
-        c.red(`Running ${c.bold([cmd, ...args].join(' '))} in ${c.underline(opts.cwd || e.cwd || process.cwd())}:`) +
-          (e.stderr || e.stack || e.message),
+        c.red(
+          `Running ${c.bold([cmd, ...args].join(' '))} in ${c.underline(opts.cwd || error.cwd || process.cwd())}:`,
+        ) + (error.stderr || error.stack || error.message),
       );
+    }
+
     return void 0;
   }
 }
@@ -118,35 +108,34 @@ export function execSync(
  * @param cmd
  * @param opts
  */
-export function execCommand(
+export async function execCommand(
   cmd: string,
   opts?: ExecOptions,
-) {
+): Promise<ExecResult | ExecResult['stdout'] | undefined> {
   // Define default
+  // eslint-disable-next-line no-param-reassign
   opts = {
     throwOnError: true,
     ...opts,
   };
 
-  if (opts.logger || opts.dryRun)
-    console.log(c.green(`> ${[cmd].join(' ')}`));
+  if (opts.logger || opts.dryRun) console.log(c.green(`> ${[cmd].join(' ')}`));
 
-  if (opts.dryRun)
-    return Promise.resolve(void 0);
+  if (opts.dryRun) return void 0;
 
-  return execaCommand(cmd, opts)
-    .then((spawned) => (
-      opts.abbrev
-        ? spawned.stdout
-        : spawned
-    ))
-    .catch((e) => {
+  // execa v10 removed execaCommand: parse the command string ourselves
+  const [file, ...args] = parseCommandString(cmd);
+
+  return execa(file, args, opts)
+    .then((spawned) => (opts.abbrev ? spawned.stdout : spawned))
+    .catch(async (error) => {
       if (opts.throwOnError)
         throw new Error(
-          c.red(`Running ${c.bold([cmd].join(' '))} in ${c.underline(opts.cwd || e.cwd || process.cwd())}:`) +
-            (e.stderr || e.stack || e.message),
+          c.red(
+            `Running ${c.bold([cmd].join(' '))} in ${c.underline(opts.cwd || error.cwd || process.cwd())}:`,
+          ) + (error.stderr || error.stack || error.message),
         );
-      return Promise.resolve(void 0);
+      return void 0;
     });
 }
 
@@ -158,32 +147,30 @@ export function execCommand(
 export function execCommandSync(
   cmd: string,
   opts?: ExecSyncOptions,
-) {
+): ExecSyncResult | ExecSyncResult['stdout'] | undefined {
   // Define default
+  // eslint-disable-next-line no-param-reassign
   opts = {
     throwOnError: true,
     ...opts,
   };
 
-  if (opts.logger || opts.dryRun)
-    console.log(c.green(`> ${[cmd].join(' ')}`));
+  if (opts.logger || opts.dryRun) console.log(c.green(`> ${[cmd].join(' ')}`));
 
-  if (opts.dryRun)
-    return void 0;
+  if (opts.dryRun) return void 0;
 
   try {
-    const spawned = execaCommandSync(cmd, opts);
+    // execa v10 removed execaCommandSync: parse the command string ourselves
+    const [file, ...args] = parseCommandString(cmd);
+    const spawned = execaSync(file, args, opts);
 
-    return (
-      opts.abbrev
-        ? spawned.stdout
-        : spawned
-    );
-  } catch (e) {
+    return opts.abbrev ? spawned.stdout : spawned;
+  } catch (error) {
     if (opts.throwOnError)
       throw new Error(
-        c.red(`Running ${c.bold([cmd].join(' '))} in ${c.underline(opts.cwd || e.cwd || process.cwd())}:`) +
-          (e.stderr || e.stack || e.message),
+        c.red(
+          `Running ${c.bold([cmd].join(' '))} in ${c.underline(opts.cwd || error.cwd || process.cwd())}:`,
+        ) + (error.stderr || error.stack || error.message),
       );
     return void 0;
   }
