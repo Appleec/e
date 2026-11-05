@@ -9,6 +9,7 @@ const rootFolders = readdirSync(rootPath, { withFileTypes: true })
   .filter((folder) => !gitIgnoreFile.ignores.includes(folder));
 
 export default defineConfig([
+  // Ignores every everything except root files
   {
     ...globalIgnores(rootFolders),
     name: 'e/ignore-everything-except-root-files',

@@ -3,8 +3,11 @@ import { configs, plugins } from '@elinzy/eslint-config-extended';
 import { defineConfig } from '../eslint-utils.js';
 
 export const nodeConfig = defineConfig([
+  // Node plugin
   plugins.node,
+  // E Node recommended config
   ...configs.node.recommended,
+  // Node rules
   {
     name: 'e/node/rules',
     rules: {
