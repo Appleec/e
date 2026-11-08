@@ -1,4 +1,4 @@
-/* eslint-disable */
+/* eslint-disable prettier/prettier, @typescript-eslint/no-explicit-any, no-param-reassign, import-x/order, import-x/consistent-type-specifier-style, unicorn/import-style, unicorn/prefer-string-replace-all */
 import {
   existsSync,
   readFileSync as nativeReadFileSync,

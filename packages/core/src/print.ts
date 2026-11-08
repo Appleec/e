@@ -7,17 +7,14 @@ import c from 'ansis';
  */
 export function printStep(
   value = 'Step',
-  opts = { prefix: '#', level: 0, compact: false },
+  opts?: { prefix?: string; level?: number; compact?: boolean },
 ) {
-  let prefix = '';
-  if (opts.prefix)
-    prefix = (+opts.level > 1)
-      ? opts.prefix.repeat(opts.level)
-      : opts.prefix;
+  const { prefix = '#', level = 0, compact = false } = opts ?? {};
+  const repeated = +level > 1 ? prefix.repeat(+level) : prefix;
 
-  if (!opts.compact) console.log();
-  console.log(c.cyan(`${prefix} ${value}`));
-  if (!opts.compact) console.log();
+  if (!compact) console.log();
+  console.log(c.cyan(`${repeated} ${value}`));
+  if (!compact) console.log();
 }
 
 /**
@@ -26,33 +23,24 @@ export function printStep(
  * @param opts
  */
 export function printValues(
-  values: any[],
-  opts?,
+  values: string[],
+  opts?: string | { action?: string; compact?: boolean },
 ) {
-  const _opts = {
-    action: 'changed', // changed update remove add
-    compact: false,
-  };
+  const action = typeof opts === 'string' ? opts : (opts?.action ?? 'changed');
+  const compact = typeof opts === 'object' ? (opts.compact ?? false) : false;
 
-  if (typeof opts === 'string')
-    _opts.action = opts;
-  if (typeof opts === 'object')
-    Object.assign(_opts, opts);
-
-  if (!values.length) {
-    if (!_opts.compact) console.log();
-    console.log(c.blue`i` + c.gray` No ${_opts.action ?? 'changed'}.`);
-    if (!_opts.compact) console.log();
+  if (values.length === 0) {
+    if (!compact) console.log();
+    console.log(c.blue`i` + c.gray` No ${action}.`);
+    if (!compact) console.log();
     return;
   }
 
-  const prettified = values
-    .filter(Boolean)
-    .map((v) => c.green.underline(v));
+  const prettified = values.filter(Boolean).map((v) => c.green.underline(v));
 
-  if (!opts.compact) console.log();
-  console.log(c.bold`${c.green(values.length)} ${_opts.action ?? 'changed'}:`);
-  if (!opts.compact) console.log();
+  if (!compact) console.log();
+  console.log(c.bold`${c.green(values.length)} ${action}:`);
+  if (!compact) console.log();
   console.log(prettified.join('\n'));
-  if (!opts.compact) console.log();
+  if (!compact) console.log();
 }

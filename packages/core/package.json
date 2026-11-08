@@ -51,6 +51,7 @@
 		"execa": "^10.2.1"
 	},
 	"devDependencies": {
+		"@elinzy/e": "workspace:*",
 		"tsdown": "catalog:",
 		"vitest": "catalog:"
 	},
