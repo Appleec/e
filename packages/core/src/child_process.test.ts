@@ -1,6 +1,6 @@
 import { describe, it } from 'vitest';
 
-import { exec } from '@/child_process';
+import { exec } from './child_process';
 
 describe('eCore', () => {
   it('should done', async () => {
