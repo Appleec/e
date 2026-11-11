@@ -19,6 +19,7 @@
     "./base": "./src/eslint-base.config.js",
     "./internal": "./src/eslint-internal.config.js",
     "./root": "./src/eslint-root.config.js",
+    "./custom": "./src/eslint-custom.config.js",
     "./utils": "./src/eslint-utils.js",
     "./prettier": "./src/eslint/prettier.eslint.js",
     "./package.json": "./package.json"
