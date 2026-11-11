@@ -52,6 +52,7 @@
 		"@elinzy/core": "workspace:*"
 	},
 	"devDependencies": {
-		"tsdown": "catalog:"
+		"tsdown": "catalog:",
+		"vitest": "catalog:"
 	}
 }
