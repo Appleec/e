@@ -1,5 +1,11 @@
 # @elinzy/eslint-config-extended
 
+## 1.1.0
+
+### Minor Changes
+
+- chore: updated
+
 ## 1.0.2
 
 ### Patch Changes

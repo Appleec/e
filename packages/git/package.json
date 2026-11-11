@@ -1,6 +1,6 @@
 {
 	"name": "@elinzy/git",
-	"version": "0.1.3",
+	"version": "0.2.0",
 	"description": "Git for e, a collection of common scripts and commands",
 	"keywords": [
 		"e",

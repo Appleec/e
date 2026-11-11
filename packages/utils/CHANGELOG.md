@@ -1,5 +1,11 @@
 # @elinzy/e-utils
 
+## 0.4.0
+
+### Minor Changes
+
+- chore: updated
+
 ## 0.3.6
 
 ### Patch Changes
