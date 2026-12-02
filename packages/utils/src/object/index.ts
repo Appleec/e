@@ -13,3 +13,4 @@ export { default as at } from './at';
 export { default as hasPath } from './hasPath';
 
 export { default as merge } from './merge';
+export { default as filterObject } from './filterObject';
