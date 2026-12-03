@@ -1,5 +1,11 @@
 # @elinzy/e-utils
 
+## 0.5.0
+
+### Minor Changes
+
+- feat(utils): Updated
+
 ## 0.4.0
 
 ### Minor Changes
