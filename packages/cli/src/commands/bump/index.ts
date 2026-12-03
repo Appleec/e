@@ -1,3 +1,6 @@
+/**
+ * https://github.com/made-in-common/bumpp
+ */
 import type { VersionBumpOptions, VersionBumpProgress, VersionBumpResults } from './types';
 import process from 'node:process';
 import pc from 'ansis';

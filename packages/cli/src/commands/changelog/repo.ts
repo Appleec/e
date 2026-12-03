@@ -1,0 +1,128 @@
+import type { Reference } from './git';
+import type { ResolvedChangelogConfig } from './config';
+import { readJsoncFile } from '@/utils/jsonc';
+import { getGitRemoteURL } from './git';
+
+export type RepoProvider = 'github' | 'gitlab' | 'bitbucket';
+
+export type RepoConfig = {
+  domain?: string;
+  repo?: string;
+  provider?: RepoProvider;
+  token?: string;
+  protocol?: string;
+};
+
+const providerToRefSpec: Record<RepoProvider, Record<Reference['type'], string>> = {
+  github: { 'pull-request': 'pull', hash: 'commit', issue: 'issues' },
+  gitlab: { 'pull-request': 'merge_requests', hash: 'commit', issue: 'issues' },
+  bitbucket: {
+    'pull-request': 'pull-requests',
+    hash: 'commits',
+    issue: 'issues',
+  },
+};
+
+const providerToDomain: Record<RepoProvider, string> = {
+  github: 'github.com',
+  gitlab: 'gitlab.com',
+  bitbucket: 'bitbucket.org',
+};
+
+const domainToProvider: Record<string, RepoProvider> = {
+  'github.com': 'github',
+  'gitlab.com': 'gitlab',
+  'bitbucket.org': 'bitbucket',
+};
+
+// https://regex101.com/r/NA4Io6/1
+const providerURLRegex =
+  /^(?:(?<user>[\w-]+)@)?(?:(?<provider>[^/:]+):)?(?<repo>[\w-]+\/(?:\w|\.(?!git$)|-)+)(?:\.git)?$/;
+
+function baseUrl(config: RepoConfig) {
+  const protocol = config.protocol || 'https';
+  return `${protocol}://${config.domain}/${config.repo}`;
+}
+
+export function formatReference(ref: Reference, repo?: RepoConfig) {
+  if (!repo?.provider || !(repo.provider in providerToRefSpec)) {
+    return ref.value;
+  }
+  const refSpec = providerToRefSpec[repo.provider];
+  return `[${ref.value}](${baseUrl(repo)}/${refSpec[ref.type]}/${ref.value.replace(/^#/, '')})`;
+}
+
+export function formatCompareChanges(v: string | undefined, config: ResolvedChangelogConfig) {
+  const part = config.repo.provider === 'bitbucket' ? 'branches/compare' : 'compare';
+  const changes =
+    config.repo.provider === 'bitbucket'
+      ? `${v || config.to}%0D${config.from}`
+      : `${config.from}...${v || config.to}`;
+  return `[compare changes](${baseUrl(config.repo)}/${part}/${changes})`;
+}
+
+export async function resolveRepoConfig(cwd: string): Promise<RepoConfig | undefined> {
+  // Try closest package.json
+  try {
+    const { data: pkg } = await readJsoncFile('package.json', cwd);
+    const repository = (pkg as { repository?: string | { url?: string } }).repository;
+    if (repository) {
+      const url = typeof repository === 'string' ? repository : repository.url;
+      return getRepoConfig(url);
+    }
+  } catch {
+    // Ignore
+  }
+
+  try {
+    const gitRemote = getGitRemoteURL(cwd);
+    if (gitRemote) {
+      return getRepoConfig(gitRemote);
+    }
+  } catch {
+    // Ignore
+  }
+
+  return undefined;
+}
+
+export function getRepoConfig(repoUrl = ''): RepoConfig {
+  let provider;
+  let repo;
+  let domain;
+  let protocol;
+
+  let url: URL | undefined;
+  try {
+    url = new URL(repoUrl);
+  } catch {
+    // Ignore error
+  }
+
+  const m = repoUrl.match(providerURLRegex)?.groups ?? {};
+  if (m.repo && m.provider) {
+    repo = m.repo;
+    provider = m.provider in domainToProvider ? domainToProvider[m.provider] : m.provider;
+    domain = provider in providerToDomain ? providerToDomain[provider] : provider;
+  } else if (url) {
+    domain = url.hostname;
+    protocol = url.protocol.replace(':', '');
+    const paths = url.pathname.split('/');
+    repo = paths
+      .slice(1)
+      .join('/')
+      .replace(/\.git$/, '');
+    provider = domainToProvider[domain];
+  } else if (m.repo) {
+    repo = m.repo;
+    provider = 'github';
+    domain = providerToDomain[provider];
+  }
+
+  return {
+    provider,
+    repo,
+    domain,
+    ...(protocol && { protocol }),
+  };
+}

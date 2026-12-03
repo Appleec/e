@@ -4,6 +4,7 @@
 import { name, version } from '../package.json';
 import { Command } from 'commander';
 import { register as registerBump } from '@/commands/bump/register';
+import { register as registerChangelog } from '@/commands/changelog/register';
 import { register as registerEslint } from '@/commands/eslint/register';
 
 const program = new Command()
@@ -13,6 +14,9 @@ const program = new Command()
 
 // bump
 registerBump(program);
+
+// changelog
+registerChangelog(program);
 
 // eslint
 registerEslint(program);

@@ -1,7 +1,7 @@
 import type { Operation } from './operation';
 import { existsSync } from 'node:fs';
 import * as path from 'node:path';
-import { readJsoncFile, readTextFile, writeJsoncFile, writeTextFile } from './fs';
+import { readJsoncFile, readTextFile, writeJsoncFile, writeTextFile } from '@/utils/jsonc';
 import { isManifest, isPackageLockManifest } from './manifest';
 import { ProgressEvent } from './types';
 

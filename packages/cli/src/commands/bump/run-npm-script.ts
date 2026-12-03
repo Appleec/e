@@ -4,7 +4,7 @@ import type { NpmScript } from './types';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { exec } from '@elinzy/core';
-import { readJsoncFile } from './fs';
+import { readJsoncFile } from '@/utils/jsonc';
 import { isManifest } from './manifest';
 import { ProgressEvent } from './types';
 

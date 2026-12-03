@@ -1,5 +1,5 @@
 import type { Operation } from './operation';
-import { readJsoncFile } from './fs';
+import { readJsoncFile } from '@/utils/jsonc';
 import { isManifest } from './manifest';
 import { isValidVersion } from './version';
 
