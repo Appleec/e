@@ -71,7 +71,8 @@ const progress = ({
 async function getCommitsSinceLastTag() {
   const r = await exec('git', ['describe', '--tags', '--abbrev=0'], { reject: false });
 
-  return getCommits(!r || r.failed ? undefined : r.stdout?.trim());
+  const lastTag = !r || r.failed ? undefined : String(r.stdout ?? '').trim();
+  return getCommits(lastTag || undefined);
 }
 
 /**

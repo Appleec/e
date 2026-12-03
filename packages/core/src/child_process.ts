@@ -3,11 +3,11 @@ import { execa, execaSync, parseCommandString } from 'execa';
 
 import type { Options, ResultPromise, SyncOptions, SyncResult } from 'execa';
 
-// Generic exec/execSync wrappers mirroring execa v10's own `execa()`/`execaSync()`
+// Generic exec/execSync wrappers mirroring execa's own `execa()`/`execaSync()`
 // (template and options-binding forms omitted), plus two wrapper-specific
 // options: `logger` and `dryRun`.
 
-/* eslint-disable @typescript-eslint/no-empty-object-type -- `{}` is execa's own convention for "no options": its conditional result types instantiate their defaults against it (e.g. `stdout: string`) */
+/* eslint-disable @typescript-eslint/no-empty-object-type -- `{}` is execa's own convention for "no options" */
 
 /** Options specific to these wrappers, stripped before reaching execa */
 interface ExecExtras {
@@ -17,8 +17,6 @@ interface ExecExtras {
   dryRun?: boolean;
 }
 
-// execa v10 `Options`/`SyncOptions` are unions (TextOptions | BinaryOptions),
-// so they cannot be extended by an interface — intersect instead
 export type ExecOptions = Options & ExecExtras;
 export type ExecSyncOptions = SyncOptions & ExecExtras;
 
@@ -27,36 +25,34 @@ export type ExecSyncOptions = SyncOptions & ExecExtras;
 // a plain result type with nothing extra to guard against
 type DryRunOf<Opts> = Opts extends { dryRun: true } ? undefined : never;
 
-// Same structure as the official `ExecaMethod`/`ExecaSyncMethod`: call shapes
-// intersected on a const, not overload declarations. This keeps the whole
-// method a nameable type, which is what the official binding form
-// (`exec(options)`) builds on if it is ever needed.
+// Same structure as execa's own `ExecaMethod`/`ExecaSyncMethod`: call shapes
+// intersected on a const, not overload declarations.
 type ExecMethod =
   // `exec('file', ['argument'], {})` array syntax
   (<Opts extends ExecOptions = {}>(
     file: string | URL,
     args?: readonly string[],
     options?: Opts,
-  ) => ResultPromise<Opts> | DryRunOf<Opts>) &
+  ) => ResultPromise | DryRunOf<Opts>) &
     // `exec('file', {})` array syntax
     (<Opts extends ExecOptions = {}>(
       file: string | URL,
       options?: Opts,
-    ) => ResultPromise<Opts> | DryRunOf<Opts>);
+    ) => ResultPromise | DryRunOf<Opts>);
 
-// Sync counterpart of `ExecMethod`, mirroring `ExecaSyncMethod`
+// Sync counterpart of `ExecMethod`
 type ExecSyncMethod =
   // `execSync('file', ['argument'], {})` array syntax
   (<Opts extends ExecSyncOptions = {}>(
     file: string | URL,
     args?: readonly string[],
     options?: Opts,
-  ) => SyncResult<Opts> | DryRunOf<Opts>) &
+  ) => SyncResult | DryRunOf<Opts>) &
     // `execSync('file', {})` array syntax
     (<Opts extends ExecSyncOptions = {}>(
       file: string | URL,
       options?: Opts,
-    ) => SyncResult<Opts> | DryRunOf<Opts>);
+    ) => SyncResult | DryRunOf<Opts>);
 
 /** Print the command when `logger` is on, or in `dryRun` mode */
 function echoCommand(file: string | URL, args: readonly string[], extras: ExecExtras) {
@@ -66,19 +62,15 @@ function echoCommand(file: string | URL, args: readonly string[], extras: ExecEx
 /**
  * Execute a command asynchronously.
  *
- * Call-site options flow into the result type: no options narrows `stdout` to
- * `string`, `{encoding: 'buffer'}` to `Uint8Array`, `{lines: true}` to
- * `string[]`, `{stdout: 'ignore'}` removes it — same precision as calling
- * `execa()` directly. `logger`/`dryRun` are wrapper-specific: `logger` prints
- * the command, `dryRun: true` skips execution and types the return as
- * `undefined`.
+ * `logger`/`dryRun` are wrapper-specific: `logger` prints the command,
+ * `dryRun: true` skips execution and types the return as `undefined`.
+ * All other options are forwarded to `execa()` as-is.
  *
  * @returns A `ResultPromise` that is both the subprocess and a `Promise` of its result.
  * @throws ExecaError
  *
  * @example
  * const { stdout } = await exec('node', ['--version']);
- * const { stdout: buf } = await exec('node', ['--version'], { encoding: 'buffer' }); // Uint8Array
  * const logged = exec('node', ['--version'], { logger: true });
  * await exec('node', ['--version'], { dryRun: true }); // undefined
  */
@@ -119,7 +111,7 @@ export function safeExecSync<Opts extends ExecSyncOptions = {}>(
     // stdio: ['ignore', 'pipe', 'ignore'],
     // encoding: 'utf8', // Ensure that the returned value is a string.
     reject: false, // Even if the command encounters an error, it does not throw an exception, but instead returns the error message.
-  }) as unknown as SyncResult<Opts>;
+  }) as unknown as SyncResult;
   // If the command fails to execute, result.failed will be true.
   if (r.failed || !r.stdout) {
     return '';
@@ -131,23 +123,22 @@ export function safeExecSync<Opts extends ExecSyncOptions = {}>(
 /**
  * Execute a command string asynchronously (split on unescaped spaces).
  *
- * execa v10 removed `execaCommand`: the string is parsed with
- * `parseCommandString` and forwarded to {@link exec}, inheriting its whole
- * behavior (`logger`/`dryRun`, validation, type inference). Not shell
- * syntax — quotes are literal; use `{shell: true}` for shell semantics.
+ * The string is parsed with `parseCommandString` and forwarded to
+ * {@link exec}, inheriting its whole behavior (`logger`/`dryRun`, validation).
+ * Not shell syntax — quotes are literal; use `{shell: true}` for shell
+ * semantics.
  *
  * @returns Same as {@link exec}.
  * @throws ExecaError
  *
  * @example
  * const { stdout } = await execCommand('node --version');
- * const { stdout: buf } = await execCommand('node --version', { encoding: 'buffer' }); // Uint8Array
  * await execCommand('node --version', { dryRun: true }); // undefined
  */
 export function execCommand<Opts extends ExecOptions = {}>(
   command: string,
   options?: Opts,
-): ResultPromise<Opts> | DryRunOf<Opts> {
+): ResultPromise | DryRunOf<Opts> {
   const [file, ...args] = parseCommandString(command);
   return exec(file, args, options);
 }
@@ -167,7 +158,7 @@ export function execCommand<Opts extends ExecOptions = {}>(
 export function execCommandSync<Opts extends ExecSyncOptions = {}>(
   command: string,
   options?: Opts,
-): SyncResult<Opts> | DryRunOf<Opts> {
+): SyncResult | DryRunOf<Opts> {
   const [file, ...args] = parseCommandString(command);
   return execSync(file, args, options);
 }
@@ -176,7 +167,7 @@ function execImpl<Opts extends ExecOptions = {}>(
   file: string | URL,
   argsOrOptions?: readonly string[] | Opts,
   options?: Opts,
-): ResultPromise<Opts> | DryRunOf<Opts> {
+): ResultPromise | DryRunOf<Opts> {
   // Mirrors normalizeParameters: at most one options object
   if (!Array.isArray(argsOrOptions) && argsOrOptions != null && options !== undefined) {
     throw new TypeError(
@@ -195,16 +186,14 @@ function execImpl<Opts extends ExecOptions = {}>(
   if (dryRun) return undefined as DryRunOf<Opts>;
 
   // extras stripped — execa's own validation still applies to the rest
-  // (`as unknown as`: execa's MergeOptions<{}, Opts, Options> resolves to
-  // Opts' shape at the call site, but stays deferred inside this generic)
-  return execa(file, args, execaOptions) as unknown as ResultPromise<Opts>;
+  return execa(file, args, execaOptions) as unknown as ResultPromise;
 }
 
 function execSyncImpl<Opts extends ExecSyncOptions = {}>(
   file: string | URL,
   argsOrOptions?: readonly string[] | Opts,
   options?: Opts,
-): SyncResult<Opts> | DryRunOf<Opts> {
+): SyncResult | DryRunOf<Opts> {
   // Mirrors normalizeParameters: at most one options object
   if (!Array.isArray(argsOrOptions) && argsOrOptions != null && options !== undefined) {
     throw new TypeError(
@@ -220,5 +209,5 @@ function execSyncImpl<Opts extends ExecSyncOptions = {}>(
 
   if (dryRun) return undefined as DryRunOf<Opts>;
 
-  return execaSync(file, args, execaOptions) as unknown as SyncResult<Opts>;
+  return execaSync(file, args, execaOptions) as unknown as SyncResult;
 }

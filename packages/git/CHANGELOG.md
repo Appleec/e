@@ -1,5 +1,12 @@
 # @elinzy/git
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @elinzy/core@0.3.1
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@elinzy/core",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "e core implementation module",
 	"homepage": "https://github.com/Appleec/e#readme",
 	"bugs": {
@@ -48,7 +48,7 @@
 	},
 	"dependencies": {
 		"ansis": "4.4.0",
-		"execa": "^10.2.1"
+		"execa": "^9.6.0"
 	},
 	"devDependencies": {
 		"@elinzy/e": "workspace:*",
