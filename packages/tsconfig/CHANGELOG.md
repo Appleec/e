@@ -1,5 +1,11 @@
 # @elinzy/tsconfig
 
+## 1.0.1
+
+### Patch Changes
+
+- chore: Updated
+
 ## 1.0.0
 
 ### Major Changes

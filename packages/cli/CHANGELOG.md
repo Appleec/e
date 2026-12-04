@@ -1,5 +1,15 @@
 # @elinzy/cli
 
+## 0.3.1
+
+### Patch Changes
+
+- chore: Updated
+- Updated dependencies
+  - @elinzy/build-templates@0.1.3
+  - @elinzy/core@0.3.2
+  - @elinzy/logger@1.1.1
+
 ## 0.3.0
 
 ### Minor Changes

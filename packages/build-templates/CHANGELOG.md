@@ -1,5 +1,11 @@
 # @elinzy/build-templates
 
+## 0.1.3
+
+### Patch Changes
+
+- chore: Updated
+
 ## 0.1.2
 
 ### Patch Changes
