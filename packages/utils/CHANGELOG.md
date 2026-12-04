@@ -1,5 +1,11 @@
 # @elinzy/e-utils
 
+## 0.5.2
+
+### Patch Changes
+
+- fix(utils): Fix starCase to upper word
+
 ## 0.5.1
 
 ### Patch Changes

@@ -1,4 +1,4 @@
-import upperFirst from './toLowerFirst';
+import upperFirst from './toUpperFirst';
 import words from './words';
 
 /**
