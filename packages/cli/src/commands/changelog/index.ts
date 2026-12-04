@@ -8,7 +8,7 @@ import { resolveChangelogConfig } from './config';
 import { getCurrentGitStatus, getGitDiff, parseCommits } from './git';
 import { githubRelease } from './github';
 import { generateMarkDown } from './markdown';
-import { npmPublish, renamePackage } from './package';
+import { npmPublish, readPackageJSON, renamePackage } from './package';
 import { bumpVersion } from './semver';
 
 const symbols = {
@@ -68,14 +68,18 @@ const run = async (args: Args = {}) => {
     await renamePackage(config, `-${args.nameSuffix}`);
   }
 
-  // Bump version optionally
-  if (args.bump || args.release) {
+  // Bump version optionally (--no-bump skips bumping even when implied by --release)
+  if (args.bump === true || (args.release && args.bump !== false)) {
     const newVersion = await bumpVersion(commits, config, getBumpVersionOptions(args));
     if (!newVersion) {
       console.error(pc.red('Unable to bump version based on changes.'));
       process.exit(1);
     }
     config.newVersion = newVersion;
+  } else if (args.release) {
+    // --release --no-bump: keep package.json untouched, resolve the version
+    // (from -r or package.json) only for the title/commit/tag templates
+    config.newVersion = config.newVersion || (await readPackageJSON(config)).version;
   }
 
   // Generate markdown

@@ -30,6 +30,7 @@ export const register = (program: Command) => {
 
     // Bump / Release
     .option('--bump', 'Bump the version in package.json')
+    .option('--no-bump', 'Skip version bumping even when implied by --release or --canary')
     .option('--release', 'Release mode: bump, update changelog, commit, tag, and optionally push')
     .option('--no-commit', 'Release mode: skip the git commit')
     .option('--no-tag', 'Release mode: skip the git tag')
